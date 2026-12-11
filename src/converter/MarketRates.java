@@ -1,7 +1,7 @@
 package converter;
 
 import java.io.IOException;
-import java.io.StringReader;
+import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -14,7 +14,8 @@ import java.util.Map;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.w3c.dom.Element;
 import org.w3c.dom.Document;
-import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
+import org.xml.sax.helpers.DefaultHandler;
 
 public class MarketRates {
     private static final URI FEED = URI.create("https://www.live-rates.com/rates?rate_format=xml");
@@ -52,7 +53,7 @@ public class MarketRates {
         } catch (InterruptedException interrupted) {
             throw interrupted;
         } catch (Exception unavailable) {
-            System.err.println("Live-Rates lookup failed: " + unavailable);
+            System.err.println("Trying ECB daily rates. Live-Rates: " + unavailable.getMessage());
             loadDailyRates();
         }
     }
@@ -83,23 +84,31 @@ public class MarketRates {
         dailySource = "ECB daily reference | " + date;
     }
 
-    private String download(URI feed) throws Exception {
-        var request = HttpRequest.newBuilder(feed).timeout(Duration.ofSeconds(10)).GET().build();
-        var response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    private byte[] download(URI feed) throws Exception {
+        var request = HttpRequest.newBuilder(feed).timeout(Duration.ofSeconds(10))
+                .header("Accept", "application/xml, text/xml").GET().build();
+        var response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
         if (response.statusCode() != 200) {
             throw new IOException("Rate service returned HTTP " + response.statusCode());
         }
         return response.body();
     }
 
-    private static Document parseXml(String xmlText) throws Exception {
+    private static Document parseXml(byte[] body) throws Exception {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        return factory.newDocumentBuilder().parse(new InputSource(new StringReader(xmlText)));
+        var parser = factory.newDocumentBuilder();
+        parser.setErrorHandler(new DefaultHandler());
+        try {
+            // Let the XML parser read the encoding and any byte-order mark.
+            return parser.parse(new ByteArrayInputStream(body));
+        } catch (SAXException invalidXml) {
+            throw new IOException("The service returned an unreadable XML response.", invalidXml);
+        }
     }
 
-    private static Map<String, Quote> parseQuotes(String xmlText) throws Exception {
-        var rows = parseXml(xmlText).getElementsByTagName("object");
+    private static Map<String, Quote> parseQuotes(byte[] body) throws Exception {
+        var rows = parseXml(body).getElementsByTagName("object");
         Map<String, Quote> quotes = new HashMap<>();
         for (int i = 0; i < rows.getLength(); i++) {
             readPair((Element) rows.item(i), quotes);
