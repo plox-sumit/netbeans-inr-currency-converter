@@ -1,11 +1,20 @@
 # INR currency converter
 
-Open the CurrencyConverter folder with **File > Open Project** in NetBeans and click **Run Project**. The app uses the default NetBeans JDK and needs an internet connection to get quotes.
+## How it works
 
-Enter an amount in Indian rupees, select a destination and click **Convert**. Each choice lists the country or region first, for example **Japan - Japanese yen (JPY)** and **Euro area - Euro (EUR)**. The result shows two decimal places. The time beside Live-Rates is the market quote time in UTC.
+1. **Frontend** — [CurrencyConverter.java](src/converter/CurrencyConverter.java) builds the Swing window. Enter an amount in Indian rupees, choose a destination and click **Convert**. Zero and decimals such as `.50` are valid. Blank, negative or nonnumeric input displays an error.
+2. **Backend** — [MarketRates.java](src/converter/MarketRates.java) downloads quotes from Live-Rates. It expresses each price as units per US dollar, then calculates **INR amount × target units per USD ÷ INR per USD**. It rounds the final answer to two decimal places.
+3. **Result** — The frontend fetches the answer on a background thread so the window stays responsive. It shows the amount, currency code and UTC quote time. When two quotes are used, it shows the earlier time. If the feed is unreachable, it displays an error.
 
-[MarketRates.java](src/converter/MarketRates.java) reads the [Live-Rates XML feed](https://github.com/Live-Rates/live-rates.com). It divides the INR amount by the INR price of one US dollar, then multiplies by the target currency units per dollar. For a cross rate, the app shows the earlier of the two quote times.
+[Currency.java](src/converter/Currency.java) supplies the ten dropdown choices, with the country or region first. Rates are reused for 21 minutes. The first conversion after that interval requests a new download. A closed market can still return the last published quote.
 
-The keyless feed allows three requests per hour per IP. The app reuses a download for 21 minutes within the same run. The next conversion after that fetches new quotes. When markets close, the feed may return the last market quote. A failed lookup shows an error; blank, negative and nonnumeric amounts also show an error.
+## Open in NetBeans
 
-See the [project report](Project%20Report.pdf) and [screenshots](screenshots/) for a worked example.
+Extract the ZIP, choose **File > Open Project**, select the **CurrencyConverter** folder and click **Run Project**. Use the default NetBeans JDK and an internet connection. The project uses only Java standard libraries.
+
+## Submission files
+
+- [Complete Java source](src/converter/) and NetBeans project files
+- [Project report](Project%20Report.pdf) with conversion examples and test results
+- [Nine application screenshots](screenshots/) covering valid amounts, rejected inputs, recovery and a network failure
+- [Private GitHub repository](https://github.com/plox-sumit/netbeans-inr-currency-converter)

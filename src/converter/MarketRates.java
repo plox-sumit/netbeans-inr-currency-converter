@@ -33,12 +33,10 @@ public class MarketRates {
         }
         Quote inr = perDollar.get("INR");
         Quote target = perDollar.get(currency.name());
-        if (inr == null || (currency != Currency.USD && target == null)) {
+        if (target == null) {
             throw new IOException("Missing currency quote");
         }
-        if (currency == Currency.USD) {
-            target = new Quote(BigDecimal.ONE, inr.time());
-        }
+        // INR amount x target units per USD / INR per USD.
         BigDecimal amount = rupees.multiply(target.rate()).divide(inr.rate(), 2, RoundingMode.HALF_UP);
         Instant oldest = inr.time().isBefore(target.time()) ? inr.time() : target.time();
         return new Conversion(amount, oldest);
@@ -50,9 +48,13 @@ public class MarketRates {
         if (response.statusCode() != 200) {
             throw new IOException("Rate service returned HTTP " + response.statusCode());
         }
+        return parseQuotes(response.body());
+    }
+
+    private static Map<String, Quote> parseQuotes(String xmlText) throws Exception {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        var xml = factory.newDocumentBuilder().parse(new InputSource(new StringReader(response.body())));
+        var xml = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xmlText)));
         var rows = xml.getElementsByTagName("object");
         Map<String, Quote> quotes = new HashMap<>();
         for (int i = 0; i < rows.getLength(); i++) {
@@ -61,6 +63,8 @@ public class MarketRates {
         if (!quotes.containsKey("INR")) {
             throw new IOException("INR quote unavailable");
         }
+        // One US dollar always buys one US dollar.
+        quotes.put("USD", new Quote(BigDecimal.ONE, quotes.get("INR").time()));
         return quotes;
     }
 
@@ -72,11 +76,13 @@ public class MarketRates {
             if (rate.signum() <= 0) return;
             Instant time = Instant.ofEpochMilli(Long.parseLong(field(row, "timestamp")));
             if (time.toEpochMilli() <= 0) return;
-            if (pair.startsWith("USD/")) {
-                quotes.put(pair.substring(4), new Quote(rate, time));
-            } else {
-                quotes.put(pair.substring(0, 3), new Quote(BigDecimal.ONE.divide(rate, MathContext.DECIMAL128), time));
+            String[] codes = pair.split("/");
+            String currency = codes[1];
+            if (currency.equals("USD")) {
+                currency = codes[0];
+                rate = BigDecimal.ONE.divide(rate, MathContext.DECIMAL128);
             }
+            quotes.put(currency, new Quote(rate, time));
         } catch (NumberFormatException ignored) {
             // Skip unavailable quotes so other currencies still work.
         }
