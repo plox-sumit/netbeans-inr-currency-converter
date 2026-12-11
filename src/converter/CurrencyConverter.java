@@ -43,7 +43,8 @@ public class CurrencyConverter extends JFrame {
 
     private void showConversion() {
         String input = amount.getText().trim();
-        if (!input.matches("[0-9]+([.][0-9]+)?|[.][0-9]+")) {
+        // Accept whole numbers (830) or decimals (12.50 or .50).
+        if (!input.matches("[0-9]+|[0-9]*[.][0-9]+")) {
             result.setForeground(new Color(160, 36, 36));
             result.setText("Enter a non-negative number in INR.");
             return;
