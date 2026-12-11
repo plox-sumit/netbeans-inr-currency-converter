@@ -1,6 +1,5 @@
 package converter;
 
-import java.awt.GridLayout;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -18,21 +17,35 @@ public class CurrencyConverter extends JFrame {
 
     public CurrencyConverter() {
         super("Currency Converter");
-        JPanel form = new JPanel(new GridLayout(0, 1, 0, 5));
-        form.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
-        form.add(new JLabel("India - Indian rupee (INR) amount"));
-        form.add(amount);
-        form.add(new JLabel("Convert to"));
-        form.add(currency);
-        form.add(convert);
-        form.add(result);
-        form.add(source);
         convert.addActionListener(event -> startConversion());
-        setContentPane(form);
+        setContentPane(createForm());
         getRootPane().setDefaultButton(convert);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private JPanel createForm() {
+        JPanel form = new JPanel();
+        form.setBorder(BorderFactory.createEmptyBorder(16, 20, 16, 20));
+        GroupLayout layout = new GroupLayout(form);
+        form.setLayout(layout);
+
+        JComponent[] rows = {
+            new JLabel("India - Indian rupee (INR) amount"), amount,
+            new JLabel("Convert to"), currency, convert, result, source
+        };
+        var column = layout.createParallelGroup();
+        var stack = layout.createSequentialGroup();
+        for (JComponent row : rows) {
+            column.addComponent(row, 0, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE);
+            stack.addComponent(row);
+            if (row != source) stack.addGap(5);
+        }
+        layout.setHorizontalGroup(column);
+        layout.setVerticalGroup(stack);
+        layout.linkSize(SwingConstants.VERTICAL, rows);
+        return form;
     }
 
     private void startConversion() {
