@@ -2,7 +2,7 @@
 
 Open the CurrencyConverter folder with **File > Open Project** in NetBeans and click **Run Project**. The app uses the default NetBeans JDK and needs an internet connection to get quotes.
 
-Enter an amount in INR, select a currency and click **Convert**. Choose from USD, EUR, GBP, JPY, CNY, CAD, AUD, CHF, NZD and SGD. The result shows two decimal places. The time beside Live-Rates is the market quote time in UTC.
+Enter an amount in Indian rupees, select a destination and click **Convert**. Each choice lists the country or region first, for example **Japan - Japanese yen (JPY)** and **Euro area - Euro (EUR)**. The result shows two decimal places. The time beside Live-Rates is the market quote time in UTC.
 
 [MarketRates.java](src/converter/MarketRates.java) reads the [Live-Rates XML feed](https://github.com/Live-Rates/live-rates.com). It divides the INR amount by the INR price of one US dollar, then multiplies by the target currency units per dollar. For a cross rate, the app shows the earlier of the two quote times.
 

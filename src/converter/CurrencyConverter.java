@@ -38,7 +38,7 @@ public class CurrencyConverter extends JFrame {
     private JPanel createForm() {
         JPanel form = new JPanel(new GridLayout(0, 1, 0, 5));
         form.add(source);
-        form.add(new JLabel("Amount in INR"));
+        form.add(new JLabel("India - Indian rupee (INR) amount"));
         form.add(amount);
         form.add(new JLabel("Convert to"));
         form.add(currency);

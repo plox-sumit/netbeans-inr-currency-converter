@@ -1,9 +1,16 @@
 package converter;
 
 public enum Currency {
-    USD("US dollar"), EUR("Euro"), GBP("British pound"), JPY("Japanese yen"),
-    CNY("Chinese yuan"), CAD("Canadian dollar"), AUD("Australian dollar"),
-    CHF("Swiss franc"), NZD("New Zealand dollar"), SGD("Singapore dollar");
+    USD("United States - US dollar"),
+    EUR("Euro area - Euro"),
+    GBP("United Kingdom - British pound"),
+    JPY("Japan - Japanese yen"),
+    CNY("China - Chinese yuan"),
+    CAD("Canada - Canadian dollar"),
+    AUD("Australia - Australian dollar"),
+    CHF("Switzerland - Swiss franc"),
+    NZD("New Zealand - New Zealand dollar"),
+    SGD("Singapore - Singapore dollar");
 
     private final String label;
 
@@ -13,6 +20,6 @@ public enum Currency {
 
     @Override
     public String toString() {
-        return name() + " - " + label;
+        return label + " (" + name() + ")";
     }
 }
