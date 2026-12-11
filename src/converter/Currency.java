@@ -1,6 +1,7 @@
 package converter;
 
 public enum Currency {
+    INR("India - Indian rupee"),
     USD("United States - US dollar"),
     EUR("Euro area - Euro"),
     GBP("United Kingdom - British pound"),

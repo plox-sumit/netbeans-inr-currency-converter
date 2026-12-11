@@ -33,15 +33,18 @@ public class MarketRates {
 
     public record Conversion(BigDecimal amount, String sourceLabel) {}
 
-    public Conversion convert(BigDecimal rupees, Currency currency) throws Exception {
+    public Conversion convert(BigDecimal input, Currency from, Currency to) throws Exception {
+        if (from == to) {
+            return new Conversion(input.setScale(2, RoundingMode.HALF_UP), "Same currency");
+        }
         if (!Instant.now().isBefore(refreshAfter)) {
             refresh();
             refreshAfter = Instant.now().plus(Duration.ofMinutes(21));
         }
-        Quote inr = quotes.get("INR");
-        Quote target = quotes.get(currency.name());
-        BigDecimal amount = rupees.multiply(target.rate()).divide(inr.rate(), 2, RoundingMode.HALF_UP);
-        Instant oldest = inr.time().isBefore(target.time()) ? inr.time() : target.time();
+        Quote origin = quotes.get(from.name());
+        Quote target = quotes.get(to.name());
+        BigDecimal amount = input.multiply(target.rate()).divide(origin.rate(), 2, RoundingMode.HALF_UP);
+        Instant oldest = origin.time().isBefore(target.time()) ? origin.time() : target.time();
         String label = dailySource == null ? "Live-Rates | " + UTC.format(oldest) : dailySource;
         return new Conversion(amount, label);
     }
