@@ -1,20 +1,18 @@
 package converter;
 
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-
-/** Predefined sample rates, expressed in INR per unit of foreign currency. */
 public enum Currency {
-    USD("83.00"), EUR("90.00"), GBP("105.00"), JPY("0.55");
+    USD("US dollar"), EUR("Euro"), GBP("British pound"), JPY("Japanese yen"),
+    CNY("Chinese yuan"), CAD("Canadian dollar"), AUD("Australian dollar"),
+    CHF("Swiss franc"), NZD("New Zealand dollar"), SGD("Singapore dollar");
 
-    private final BigDecimal rate;
+    private final String label;
 
-    Currency(String rate) {
-        this.rate = new BigDecimal(rate);
+    Currency(String label) {
+        this.label = label;
     }
 
-    public BigDecimal convert(BigDecimal rupees) {
-        return rupees.divide(rate, 2, RoundingMode.HALF_UP);
+    @Override
+    public String toString() {
+        return name() + " - " + label;
     }
 }
-

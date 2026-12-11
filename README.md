@@ -1,18 +1,11 @@
 # INR currency converter
 
-Open the `CurrencyConverter` folder in NetBeans with **File > Open Project**. Select the project and click **Run Project**. It uses the default NetBeans JDK and has no external libraries.
+Open the CurrencyConverter folder with **File > Open Project** in NetBeans and click **Run Project**. The app uses the default NetBeans JDK and needs an internet connection to get quotes.
 
-Enter an amount in INR, choose a currency and click **Convert**. The app divides the amount by the predefined rate below and rounds the result to two decimal places.
+Enter an amount in INR, select a currency and click **Convert**. Choose from USD, EUR, GBP, JPY, CNY, CAD, AUD, CHF, NZD and SGD. The result shows two decimal places. The time beside Live-Rates is the market quote time in UTC.
 
-| Currency | INR per unit |
-| --- | ---: |
-| USD | 83.00 |
-| EUR | 90.00 |
-| GBP | 105.00 |
-| JPY | 0.55 |
+[MarketRates.java](src/converter/MarketRates.java) reads the [Live-Rates XML feed](https://github.com/Live-Rates/live-rates.com). It divides the INR amount by the INR price of one US dollar, then multiplies by the target currency units per dollar. For a cross rate, the app shows the earlier of the two quote times.
 
-For example, entering `830` and choosing USD gives `10.00 USD`. A blank field, a negative amount or text such as `abc` displays an error in the same window.
+The keyless feed allows three requests per hour per IP. The app reuses a download for 21 minutes within the same run. The next conversion after that fetches new quotes. When markets close, the feed may return the last market quote. A failed lookup shows an error; blank, negative and nonnumeric amounts also show an error.
 
-[CurrencyConverter.java](src/converter/CurrencyConverter.java) creates the Swing window, checks the input and displays the result. [Currency.java](src/converter/Currency.java) stores the four sample rates and performs the division.
-
-The [screenshots folder](screenshots/) contains the valid conversion and invalid input examples. The [project report](Project%20Report.pdf) includes both screenshots and the demonstration steps.
+See the [project report](Project%20Report.pdf) and [screenshots](screenshots/) for a worked example.
