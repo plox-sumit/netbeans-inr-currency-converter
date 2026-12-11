@@ -1,8 +1,6 @@
 package converter;
 
 import java.math.BigDecimal;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import javax.swing.*;
 
 public class CurrencyConverter extends JFrame {
@@ -12,8 +10,6 @@ public class CurrencyConverter extends JFrame {
     private final JLabel result = new JLabel("Result will appear here.");
     private final JLabel source = new JLabel("Live-Rates market quotes (UTC)");
     private final MarketRates rates = new MarketRates();
-    private static final DateTimeFormatter UTC = DateTimeFormatter
-            .ofPattern("uuuu-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC);
 
     public CurrencyConverter() {
         super("Currency Converter");
@@ -68,10 +64,11 @@ public class CurrencyConverter extends JFrame {
         try {
             var quote = rates.convert(rupees, target);
             String value = "Result: " + quote.amount().toPlainString() + " " + target.name();
-            String time = "Live-Rates | " + UTC.format(quote.quotedAt());
-            SwingUtilities.invokeLater(() -> finish(value, time));
+            SwingUtilities.invokeLater(() -> finish(value, quote.sourceLabel()));
         } catch (Exception error) {
-            SwingUtilities.invokeLater(() -> finish("Quote unavailable. Try again later.", "Live-Rates"));
+            System.err.println("Rate lookup failed: " + error);
+            SwingUtilities.invokeLater(() -> finish("Quote unavailable. Try again later.",
+                    "Check internet access to Live-Rates and ECB."));
         }
     }
 
