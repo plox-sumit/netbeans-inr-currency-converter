@@ -17,4 +17,4 @@ Extract the ZIP, choose **File > Open Project**, select the **CurrencyConverter*
 - [Complete Java source](src/converter/) and NetBeans project files
 - Project report in [PDF](Project%20Report.pdf) and [editable Word](Project%20Report.docx) formats
 - [Ten application screenshots](screenshots/) in report figure order, covering conversions, rounding, Swap and input validation
-- [Private GitHub repository](https://github.com/plox-sumit/netbeans-inr-currency-converter)
+- [GitHub repository](https://github.com/plox-sumit/netbeans-inr-currency-converter)
